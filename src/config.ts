@@ -18,19 +18,19 @@ export const SITE = {
 } as const;
 
 export const CONTACT = {
-  phone: '+91-00000-00000', // TODO: real phone in international format
-  whatsapp: '910000000000', // TODO: digits only, with country code
-  email: 'info@example.com', // TODO: domain email
+  phone: '+91-7892663820', // TODO: real phone in international format
+  whatsapp: '917892663820', // TODO: digits only, with country code
+  email: 'prash.1107@gmail.com', // TODO: domain email
   address: {
-    streetAddress: 'Your street address', // TODO
+    streetAddress: 'Ganpati Real Homes, Hawai nagar, Road no 2', // TODO
     addressLocality: 'Ranchi',
     addressRegion: 'Jharkhand',
-    postalCode: '834001', // TODO: confirm PIN code
+    postalCode: '834003', // TODO: confirm PIN code
     addressCountry: 'IN',
   },
   openingHours: 'Mo-Sa 10:00-19:00', // TODO: confirm office hours (schema.org format)
   openingHoursLabel: 'Monday–Saturday, 10:00–19:00', // TODO: keep in sync with openingHours
-  mapUrl: 'https://maps.google.com/?q=Ranchi,Jharkhand', // TODO: link to your Google Business Profile
+  mapUrl: 'https://maps.app.goo.gl/zdfGRjgjQoy3xRBU6', // TODO: link to your Google Business Profile
 } as const;
 
 // Add profile URLs (Facebook, Instagram, YouTube, LinkedIn, Google Business Profile).
