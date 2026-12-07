@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { SITE, CONTACT } from '../config';
+
+const crumbs = [{ name: 'Contact', path: '/contact/' }];
+const a = CONTACT.address;
+const tel = CONTACT.phone.replace(/[^+\d]/g, '');
+---
+
+<BaseLayout
+  title={`Contact Us | ${SITE.name}, Ranchi`}
+  description={`Contact ${SITE.name} in Ranchi, Jharkhand to enquire about flats or book a site visit. Call, WhatsApp or email us.`}
+  breadcrumbs={crumbs}
+>
+  <Breadcrumbs items={crumbs} />
+  <section class="section" aria-labelledby="page-title">
+    <div class="container">
+      <h1 id="page-title">Contact {SITE.name}</h1>
+      <p>Call, WhatsApp or email us to enquire about flats or schedule a site visit.</p>
+      <div class="grid">
+        <div class="card">
+          <h2>Phone & WhatsApp</h2>
+          <p><a href={`tel:${tel}`}>{CONTACT.phone}</a></p>
+          <p><a href={`https://wa.me/${CONTACT.whatsapp}`} rel="noopener">Chat on WhatsApp</a></p>
+        </div>
+        <div class="card">
+          <h2>Email</h2>
+          <p><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></p>
+        </div>
+        <div class="card">
+          <h2>Office</h2>
+          <address>
+            {a.streetAddress}<br />
+            {a.addressLocality}, {a.addressRegion} {a.postalCode}<br />
+            India
+          </address>
+          <p class="meta">Hours: {CONTACT.openingHoursLabel}</p>
+          <p><a href={CONTACT.mapUrl} rel="noopener">Open in Google Maps</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

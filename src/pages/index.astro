@@ -1,0 +1,83 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { SITE, CONTACT, PROJECTS, FAQS } from '../config';
+import { withBase } from '../lib/url';
+
+const faqJsonLd = {
+  '@type': 'FAQPage',
+  mainEntity: FAQS.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+
+<BaseLayout title={`${SITE.name} – Real Estate Developer in Ranchi, Jharkhand`} jsonLd={[faqJsonLd]}>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container">
+      <h1 id="hero-title">Quality homes in Ranchi, built to last</h1>
+      <p>{SITE.description}</p>
+      <div class="actions">
+        <a class="btn btn-primary" href={withBase('/projects/')}>View our projects</a>
+        <a class="btn btn-secondary" href={withBase('/contact/')}>Book a site visit</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="why-title">
+    <div class="container">
+      <h2 id="why-title">Why choose {SITE.name}</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Quality construction</h3>
+          <p>Strong structures, good materials and careful workmanship in every home we build.</p>
+        </div>
+        <div class="card">
+          <h3>Modern flats</h3>
+          <p>Practical layouts with natural light and ventilation, designed for modern family living.</p>
+        </div>
+        <div class="card">
+          <h3>Thoughtful design</h3>
+          <p>Residential spaces planned around comfort, convenience and the needs of residents.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt" aria-labelledby="projects-title">
+    <div class="container">
+      <h2 id="projects-title">Our projects</h2>
+      <div class="grid">
+        {PROJECTS.map((p) => <ProjectCard project={p} />)}
+      </div>
+      <p><a href={withBase('/projects/')}>See all projects →</a></p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="faq-title">
+    <div class="container">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      {
+        FAQS.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="section section-alt" aria-labelledby="cta-title">
+    <div class="container">
+      <h2 id="cta-title">Looking for a home in Ranchi?</h2>
+      <p>Talk to our team about available flats, pricing and site visits.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href={`tel:${CONTACT.phone.replace(/[^+\d]/g, '')}`}>Call {CONTACT.phone}</a>
+        <a class="btn btn-secondary" href={`https://wa.me/${CONTACT.whatsapp}`} rel="noopener">WhatsApp us</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

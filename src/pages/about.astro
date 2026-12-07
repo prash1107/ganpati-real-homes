@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { SITE } from '../config';
+
+const crumbs = [{ name: 'About', path: '/about/' }];
+---
+
+<BaseLayout
+  title={`About Us | ${SITE.name}, Ranchi`}
+  description={`Learn about ${SITE.name}, a real estate developer in Ranchi, Jharkhand focused on quality construction and modern residential spaces.`}
+  breadcrumbs={crumbs}
+>
+  <Breadcrumbs items={crumbs} />
+  <section class="section" aria-labelledby="page-title">
+    <div class="container">
+      <h1 id="page-title">About {SITE.name}</h1>
+      <p>{SITE.description}</p>
+      <!-- TODO: Add your story: founding year, founders, number of projects delivered, RERA registration, and values. -->
+      <h2>Our approach</h2>
+      <ul>
+        <li><strong>Quality first:</strong> reliable materials and careful construction.</li>
+        <li><strong>Thoughtful design:</strong> homes planned for light, ventilation and everyday comfort.</li>
+        <li><strong>Transparency:</strong> clear communication with buyers from booking to handover.</li>
+      </ul>
+    </div>
+  </section>
+</BaseLayout>

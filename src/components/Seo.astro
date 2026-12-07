@@ -1,0 +1,105 @@
+---
+import { SITE, CONTACT, SOCIAL } from '../config';
+import { absUrl, withBase } from '../lib/url';
+
+interface Props {
+  title: string;
+  description: string;
+  noindex?: boolean;
+  breadcrumbs?: { name: string; path: string }[];
+  jsonLd?: Record<string, unknown>[];
+}
+
+const { title, description, noindex = false, breadcrumbs = [], jsonLd = [] } = Astro.props;
+
+const site = Astro.site!;
+const home = absUrl('/', site);
+const canonical = new URL(Astro.url.pathname, site).href;
+const ogImage = absUrl(SITE.ogImage, site);
+const orgId = `${home}#organization`;
+const websiteId = `${home}#website`;
+
+const graph: Record<string, unknown>[] = [
+  {
+    '@type': 'HomeAndConstructionBusiness',
+    '@id': orgId,
+    name: SITE.name,
+    description: SITE.description,
+    url: home,
+    logo: absUrl(SITE.logo, site),
+    image: ogImage,
+    telephone: CONTACT.phone,
+    email: CONTACT.email,
+    address: { '@type': 'PostalAddress', ...CONTACT.address },
+    areaServed: { '@type': 'City', name: 'Ranchi' },
+    openingHours: CONTACT.openingHours,
+    hasMap: CONTACT.mapUrl,
+    ...(SOCIAL.length ? { sameAs: SOCIAL } : {}),
+  },
+  {
+    '@type': 'WebSite',
+    '@id': websiteId,
+    url: home,
+    name: SITE.name,
+    inLanguage: SITE.lang,
+    publisher: { '@id': orgId },
+  },
+  {
+    '@type': 'WebPage',
+    '@id': `${canonical}#webpage`,
+    url: canonical,
+    name: title,
+    description,
+    inLanguage: SITE.lang,
+    isPartOf: { '@id': websiteId },
+    about: { '@id': orgId },
+  },
+];
+
+if (breadcrumbs.length) {
+  graph.push({
+    '@type': 'BreadcrumbList',
+    itemListElement: [{ name: 'Home', path: '/' }, ...breadcrumbs].map((b, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: b.name,
+      item: absUrl(b.path, site),
+    })),
+  });
+}
+
+const structuredData = JSON.stringify({ '@context': 'https://schema.org', '@graph': [...graph, ...jsonLd] });
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+<meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
+<meta name="generator" content={Astro.generator} />
+<meta name="theme-color" content="#7a2e0e" />
+
+<link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+<link rel="icon" href={withBase('/favicon.ico')} sizes="32x32" />
+<link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
+<link rel="sitemap" href={withBase('/sitemap-index.xml')} />
+<link rel="alternate" type="text/plain" title="LLM summary" href={withBase('/llms.txt')} />
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={SITE.name} />
+<meta property="og:locale" content={SITE.locale} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={ogImage} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={`${SITE.name} – ${SITE.tagline}`} />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImage} />
+
+<script type="application/ld+json" set:html={structuredData} />

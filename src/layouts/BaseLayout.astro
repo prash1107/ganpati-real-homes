@@ -1,0 +1,80 @@
+---
+import Seo from '../components/Seo.astro';
+import { SITE, CONTACT, NAV } from '../config';
+import { withBase } from '../lib/url';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  noindex?: boolean;
+  breadcrumbs?: { name: string; path: string }[];
+  jsonLd?: Record<string, unknown>[];
+}
+
+const { title, description = SITE.description, noindex, breadcrumbs, jsonLd } = Astro.props;
+const path = Astro.url.pathname;
+const isCurrent = (href: string) => (href === '/' ? path === withBase('/') : path.startsWith(withBase(href)));
+const year = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang={SITE.lang}>
+  <head>
+    <Seo title={title} description={description} noindex={noindex} breadcrumbs={breadcrumbs} jsonLd={jsonLd} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href={withBase('/')} aria-label={`${SITE.name} home`}>
+          <img src={withBase('/favicon.svg')} alt="" width="32" height="32" />
+          <span>{SITE.name}</span>
+        </a>
+        <nav aria-label="Main">
+          <ul class="nav-list">
+            {
+              NAV.map((item) => (
+                <li>
+                  <a href={withBase(item.href)} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+                    {item.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-grid">
+        <section aria-labelledby="footer-about">
+          <h2 id="footer-about">{SITE.name}</h2>
+          <p>{SITE.description}</p>
+        </section>
+        <section aria-labelledby="footer-contact">
+          <h2 id="footer-contact">Contact</h2>
+          <address>
+            {CONTACT.address.streetAddress}, {CONTACT.address.addressLocality}, {CONTACT.address.addressRegion}{' '}
+            {CONTACT.address.postalCode}<br />
+            Phone: <a href={`tel:${CONTACT.phone.replace(/[^+\d]/g, '')}`}>{CONTACT.phone}</a><br />
+            Email: <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
+          </address>
+        </section>
+        <nav aria-labelledby="footer-links">
+          <h2 id="footer-links">Quick links</h2>
+          <ul>
+            {NAV.map((item) => <li><a href={withBase(item.href)}>{item.label}</a></li>)}
+          </ul>
+        </nav>
+      </div>
+      <p class="container copyright">© {year} {SITE.name}. All rights reserved.</p>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { SITE, PROJECTS } from '../config';
+import { absUrl } from '../lib/url';
+
+const crumbs = [{ name: 'Projects', path: '/projects/' }];
+const projectListJsonLd = {
+  '@type': 'ItemList',
+  name: `${SITE.name} residential projects`,
+  itemListElement: PROJECTS.map((p, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: p.name,
+    url: absUrl(`/projects/#${p.slug}`, Astro.site),
+  })),
+};
+---
+
+<BaseLayout
+  title={`Residential Projects in Ranchi | ${SITE.name}`}
+  description={`Ongoing, completed and upcoming residential projects by ${SITE.name} in Ranchi, Jharkhand – modern flats with quality construction.`}
+  breadcrumbs={crumbs}
+  jsonLd={[projectListJsonLd]}
+>
+  <Breadcrumbs items={crumbs} />
+  <section class="section" aria-labelledby="page-title">
+    <div class="container">
+      <h1 id="page-title">Our residential projects in Ranchi</h1>
+      <p>Explore our ongoing, completed and upcoming projects across Ranchi, Jharkhand.</p>
+      <div class="grid">
+        {PROJECTS.map((p) => <ProjectCard project={p} headingLevel="h2" />)}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
