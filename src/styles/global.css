@@ -1,12 +1,14 @@
 :root {
-  --brand: #7a2e0e;
-  --brand-dark: #5a1f08;
-  --accent: #f4b400;
+  /* Brand colours sampled from brand/logo-source.jpeg */
+  --brand: #4b0882;
+  --brand-dark: #33055a;
+  --accent: #ef4136;
+  --accent-text: #c62a20;
   --text: #1f1f1f;
   --muted: #555;
   --bg: #ffffff;
-  --bg-alt: #fdf6ee;
-  --border: #e6ddd3;
+  --bg-alt: #f7f2fb;
+  --border: #e4dcef;
   --radius: 12px;
   --max: 1120px;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
@@ -82,11 +84,34 @@ h3 {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  font-weight: 700;
-  font-size: 1.15rem;
-  color: var(--brand-dark);
+  gap: 0.6rem;
+  color: var(--brand);
   text-decoration: none;
+}
+
+.brand-mark {
+  width: auto;
+  height: 48px;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.brand-name {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 700;
+  font-size: 1.25rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.brand-slogan {
+  font-size: 0.85rem;
+  font-style: italic;
+  color: var(--brand-dark);
 }
 
 .nav-list {
@@ -108,7 +133,7 @@ h3 {
 
 .nav-list a[aria-current='page'] {
   color: var(--brand);
-  border-bottom: 2px solid var(--brand);
+  border-bottom: 2px solid var(--accent);
 }
 
 .hero {
@@ -185,8 +210,8 @@ h3 {
   font-weight: 600;
   padding: 0.15rem 0.6rem;
   border-radius: 999px;
-  background: var(--accent);
-  color: #000;
+  background: #fde8e6;
+  color: var(--accent-text);
 }
 
 .meta {
@@ -222,12 +247,12 @@ summary {
 
 .site-footer {
   background: var(--brand-dark);
-  color: #f5ebe0;
+  color: #f1e9f8;
   padding-top: 2.5rem;
 }
 
 .site-footer a {
-  color: #ffd98a;
+  color: #ffc2bd;
 }
 
 .site-footer h2 {

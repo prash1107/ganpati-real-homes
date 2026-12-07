@@ -6,12 +6,15 @@ export const SITE = {
   name: 'Ganpati Real Homes',
   shortName: 'Ganpati Real Homes',
   tagline: 'Quality homes in Ranchi, Jharkhand',
+  slogan: 'Building dreams',
   description:
     'Ganpati Real Homes is a real estate developer in Ranchi, Jharkhand, offering quality construction, modern flats and thoughtfully designed residential spaces.',
   locale: 'en_IN',
   lang: 'en-IN',
   ogImage: '/og-image.png',
-  logo: '/favicon.svg',
+  // Generated from brand/logo-source.jpeg by `npm run brand`.
+  logo: '/logo.png',
+  logoMark: { src: '/logo-mark.png', width: 131, height: 170 },
 } as const;
 
 export const CONTACT = {

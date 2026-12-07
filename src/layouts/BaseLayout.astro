@@ -28,9 +28,18 @@ const year = new Date().getFullYear();
 
     <header class="site-header">
       <div class="container header-inner">
-        <a class="brand" href={withBase('/')} aria-label={`${SITE.name} home`}>
-          <img src={withBase('/favicon.svg')} alt="" width="32" height="32" />
-          <span>{SITE.name}</span>
+        <a class="brand" href={withBase('/')}>
+          <img
+            src={withBase(SITE.logoMark.src)}
+            alt=""
+            width={SITE.logoMark.width}
+            height={SITE.logoMark.height}
+            class="brand-mark"
+          />
+          <span class="brand-text">
+            <span class="brand-name">{SITE.name}</span>
+            <span class="brand-slogan">{SITE.slogan}</span>
+          </span>
         </a>
         <nav aria-label="Main">
           <ul class="nav-list">

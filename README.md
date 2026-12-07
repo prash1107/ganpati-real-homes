@@ -23,7 +23,7 @@ Every push to `main` builds and deploys automatically via `.github/workflows/dep
 | SEO tags + JSON-LD structured data | `src/components/Seo.astro` |
 | Header / footer | `src/layouts/BaseLayout.astro` |
 | Styles | `src/styles/global.css` |
-| Logo / favicon / social share image | `public/` |
+| Logo / favicon / social share image | Replace `brand/logo-source.jpeg`, then run `npm run brand` (regenerates everything in `public/`). If the new logo has a different layout, adjust the `FULL` and `MARK` crop boxes in `scripts/brand-assets.mjs`. |
 
 Search for `TODO` to find every placeholder that must be replaced before launch.
 
