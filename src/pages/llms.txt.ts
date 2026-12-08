@@ -18,6 +18,7 @@ ${NAV.map((n) => `- [${n.label}](${url(n.href)})`).join('\n')}
 ## Business facts
 
 - Type: Real estate developer (residential flats)
+- Experience: Around 20 years in Ranchi real estate, with multiple residential projects built across the city
 - Location: ${a.addressLocality}, ${a.addressRegion}, India
 - Address: ${a.streetAddress}, ${a.addressLocality}, ${a.addressRegion} ${a.postalCode}
 - Phone / WhatsApp: ${CONTACT.phone}

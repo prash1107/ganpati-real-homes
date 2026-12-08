@@ -2,27 +2,63 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import { SITE } from '../config';
+import { withBase } from '../lib/url';
 
 const crumbs = [{ name: 'About', path: '/about/' }];
 ---
 
 <BaseLayout
-  title={`About Us | ${SITE.name}, Ranchi`}
-  description={`Learn about ${SITE.name}, a real estate developer in Ranchi, Jharkhand focused on quality construction and modern residential spaces.`}
+  title={`About Us – 20 Years of Building Homes in Ranchi | ${SITE.name}`}
+  description={`${SITE.name} brings around 20 years of real estate experience in Ranchi, Jharkhand, with multiple residential projects built across the city and customers who trust our work.`}
   breadcrumbs={crumbs}
 >
   <Breadcrumbs items={crumbs} />
   <section class="section" aria-labelledby="page-title">
     <div class="container">
       <h1 id="page-title">About {SITE.name}</h1>
-      <p>{SITE.description}</p>
-      <!-- TODO: Add your story: founding year, founders, projects delivered, and values. -->
-      <h2>Our approach</h2>
-      <ul>
-        <li><strong>Quality first:</strong> reliable materials and careful construction.</li>
-        <li><strong>Thoughtful design:</strong> homes planned for light, ventilation and everyday comfort.</li>
-        <li><strong>Transparency:</strong> clear communication with buyers from booking to handover.</li>
+      <p class="lead">
+        For nearly two decades, we have been building homes in Ranchi that families are proud to live in.
+      </p>
+
+      <ul class="stats" aria-label="Highlights">
+        <li class="card stat">
+          <span class="stat-value">Around 20 years</span>
+          <span class="stat-label">of real estate experience in Ranchi</span>
+        </li>
+        <li class="card stat">
+          <span class="stat-value">Multiple projects</span>
+          <span class="stat-label">built across Ranchi</span>
+        </li>
+        <li class="card stat">
+          <span class="stat-value">Trusted by families</span>
+          <span class="stat-label">who value and love our work</span>
+        </li>
       </ul>
+
+      <h2>Our story</h2>
+      <p>
+        {SITE.name} has been part of Ranchi’s real estate journey for around 20 years. Over this time, we have
+        developed multiple residential projects across the city and come to understand Ranchi closely – its
+        neighbourhoods, its people and what families truly look for in a home.
+      </p>
+      <p>
+        Every project we take on is built on the same commitment: strong construction, practical design and honest
+        dealings. This commitment has earned us the trust of our customers, and the appreciation they show for our
+        homes is what motivates us to keep raising the bar.
+      </p>
+
+      <h2>What we stand for</h2>
+      <ul>
+        <li><strong>Quality first:</strong> reliable materials and careful workmanship in every home we build.</li>
+        <li><strong>Thoughtful design:</strong> layouts planned for natural light, ventilation and everyday comfort.</li>
+        <li><strong>Transparency:</strong> clear, honest communication with buyers from booking to handover.</li>
+        <li><strong>Customer trust:</strong> long-term relationships built on delivering what we promise.</li>
+      </ul>
+
+      <div class="actions">
+        <a class="btn btn-primary" href={withBase('/projects/')}>See our ongoing project</a>
+        <a class="btn btn-secondary" href={withBase('/contact/')}>Talk to us</a>
+      </div>
     </div>
   </section>
 </BaseLayout>
