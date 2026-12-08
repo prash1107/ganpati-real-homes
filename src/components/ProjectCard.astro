@@ -12,8 +12,11 @@ const { project, headingLevel: Heading = 'h3' } = Astro.props;
 <article class="card" id={project.slug}>
   <span class="badge">{project.status}</span>
   <Heading>{project.name}</Heading>
+  {project.nameNote && <p class="meta"><em>{project.nameNote}</em></p>}
   <p class="meta"><strong>Location:</strong> {project.location}</p>
-  <p class="meta"><strong>Configurations:</strong> {project.configurations}</p>
+  <p class="meta"><strong>Configurations:</strong> {project.configurations}{project.units && ` · ${project.units} units`}</p>
+  {project.floors && <p class="meta"><strong>Building:</strong> {project.floors}</p>}
+  {project.possession && <p class="meta"><strong>Possession:</strong> {project.possession}</p>}
   <p>{project.summary}</p>
   <p class="meta"><strong>Amenities:</strong> {project.amenities.join(', ')}</p>
 </article>

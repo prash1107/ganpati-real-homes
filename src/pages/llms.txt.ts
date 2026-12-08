@@ -28,7 +28,7 @@ ${NAV.map((n) => `- [${n.label}](${url(n.href)})`).join('\n')}
 
 ${PROJECTS.map(
   (p) =>
-    `- **${p.name}** (${p.status}) – ${p.location}. ${p.configurations}. ${p.summary} Amenities: ${p.amenities.join(', ')}.`,
+    `- **${p.name}** (${p.status}) – ${p.location}.${p.nameNote ? ` ${p.nameNote}` : ''} ${p.configurations}${p.units ? `, ${p.units} units` : ''}.${p.floors ? ` ${p.floors}.` : ''}${p.possession ? ` Possession: ${p.possession}.` : ''} ${p.summary} Amenities: ${p.amenities.join(', ')}.`,
 ).join('\n')}
 
 ## FAQ

@@ -49,30 +49,28 @@ export type Project = {
   status: 'Ongoing' | 'Completed' | 'Upcoming';
   location: string;
   configurations: string;
+  nameNote?: string;
+  units?: number;
+  floors?: string;
+  possession?: string;
   summary: string;
   amenities: string[];
 };
 
-// TODO: Replace these sample projects with your real projects.
 export const PROJECTS: Project[] = [
   {
-    slug: 'sample-residency',
-    name: 'Ganpati Residency (sample)',
+    slug: 'ganpati-residency',
+    name: 'Ganpati Residency (code name)',
+    nameNote: 'This is a code name. The official project name will be revealed soon.',
     status: 'Ongoing',
     location: 'Ranchi, Jharkhand',
-    configurations: '2 BHK and 3 BHK flats',
+    configurations: '3 BHK flats',
+    units: 8,
+    floors: 'Ground + 4 floors (2 flats per floor)',
+    possession: 'July 2027',
     summary:
-      'Modern apartments with efficient layouts, natural light and ventilation, close to schools, hospitals and markets.',
-    amenities: ['Covered parking', 'Power backup', 'Lift', 'CCTV security', '24x7 water supply'],
-  },
-  {
-    slug: 'sample-enclave',
-    name: 'Ganpati Enclave (sample)',
-    status: 'Completed',
-    location: 'Ranchi, Jharkhand',
-    configurations: '2 BHK flats',
-    summary: 'A completed residential project delivered with quality construction and ready-to-move-in homes.',
-    amenities: ['Parking', 'Power backup', 'Gated entry', 'Children’s play area'],
+      'A boutique residential building with only two spacious 3 BHK flats per floor, offering privacy, natural light and ventilation. The entire ground floor is dedicated to parking.',
+    amenities: ['Covered parking (full ground floor)', 'Power backup', 'Lift', '24x7 water supply', 'Gated entry'],
   },
 ];
 
@@ -83,7 +81,7 @@ export const FAQS = [
   },
   {
     q: 'What types of homes does Ganpati Real Homes offer?',
-    a: 'We build modern flats and residential spaces. See the Projects page for current configurations.',
+    a: 'Our ongoing project, code-named Ganpati Residency, offers 3 BHK flats in a ground + 4 floor building with two flats per floor and possession in July 2027. The official project name will be revealed soon.',
   },
   {
     q: 'How can I book a site visit?',

@@ -204,6 +204,10 @@ h3 {
   margin-top: 0;
 }
 
+.grid > .card:only-child {
+  max-width: 760px;
+}
+
 .badge {
   display: inline-block;
   font-size: 0.8rem;

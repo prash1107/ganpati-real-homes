@@ -6,29 +6,30 @@ import { SITE, PROJECTS } from '../config';
 import { absUrl } from '../lib/url';
 
 const crumbs = [{ name: 'Projects', path: '/projects/' }];
-const projectListJsonLd = {
-  '@type': 'ItemList',
-  name: `${SITE.name} residential projects`,
-  itemListElement: PROJECTS.map((p, i) => ({
-    '@type': 'ListItem',
-    position: i + 1,
-    name: p.name,
-    url: absUrl(`/projects/#${p.slug}`, Astro.site),
-  })),
-};
+const featured = PROJECTS[0];
+const projectsJsonLd = PROJECTS.map((p) => ({
+  '@type': 'ApartmentComplex',
+  '@id': absUrl(`/projects/#${p.slug}`, Astro.site),
+  name: p.name,
+  description: p.summary,
+  url: absUrl(`/projects/#${p.slug}`, Astro.site),
+  address: { '@type': 'PostalAddress', addressLocality: 'Ranchi', addressRegion: 'Jharkhand', addressCountry: 'IN' },
+  ...(p.units ? { numberOfAccommodationUnits: p.units } : {}),
+  amenityFeature: p.amenities.map((name) => ({ '@type': 'LocationFeatureSpecification', name, value: true })),
+}));
 ---
 
 <BaseLayout
-  title={`Residential Projects in Ranchi | ${SITE.name}`}
-  description={`Ongoing, completed and upcoming residential projects by ${SITE.name} in Ranchi, Jharkhand – modern flats with quality construction.`}
+  title={`3 BHK Flats in Ranchi – Ongoing Projects | ${SITE.name}`}
+  description={`${SITE.name} projects in Ranchi, Jharkhand: ${featured.name}, ${featured.configurations} – ${featured.floors ?? ''}. ${featured.possession ? `Possession ${featured.possession}.` : ''}`.trim()}
   breadcrumbs={crumbs}
-  jsonLd={[projectListJsonLd]}
+  jsonLd={projectsJsonLd}
 >
   <Breadcrumbs items={crumbs} />
   <section class="section" aria-labelledby="page-title">
     <div class="container">
       <h1 id="page-title">Our residential projects in Ranchi</h1>
-      <p>Explore our ongoing, completed and upcoming projects across Ranchi, Jharkhand.</p>
+      <p>Spacious 3 BHK homes in Ranchi, Jharkhand, built with quality construction and thoughtful design.</p>
       <div class="grid">
         {PROJECTS.map((p) => <ProjectCard project={p} headingLevel="h2" />)}
       </div>
