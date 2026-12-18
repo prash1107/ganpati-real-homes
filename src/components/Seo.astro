@@ -2,20 +2,34 @@
 import { SITE, CONTACT, SOCIAL } from '../config';
 import { absUrl, withBase } from '../lib/url';
 
+export interface SeoImage {
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+}
+
 interface Props {
   title: string;
   description: string;
   noindex?: boolean;
   breadcrumbs?: { name: string; path: string }[];
   jsonLd?: Record<string, unknown>[];
+  image?: SeoImage;
 }
 
-const { title, description, noindex = false, breadcrumbs = [], jsonLd = [] } = Astro.props;
+const { title, description, noindex = false, breadcrumbs = [], jsonLd = [], image } = Astro.props;
 
 const site = Astro.site!;
 const home = absUrl('/', site);
 const canonical = new URL(Astro.url.pathname, site).href;
 const ogImage = absUrl(SITE.ogImage, site);
+const share: SeoImage = image ?? {
+  src: ogImage,
+  width: 1200,
+  height: 630,
+  alt: `${SITE.name} – ${SITE.tagline}`,
+};
 const orgId = `${home}#organization`;
 const websiteId = `${home}#website`;
 
@@ -94,14 +108,14 @@ const structuredData = JSON.stringify({ '@context': 'https://schema.org', '@grap
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonical} />
-<meta property="og:image" content={ogImage} />
-<meta property="og:image:width" content="1200" />
-<meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content={`${SITE.name} – ${SITE.tagline}`} />
+<meta property="og:image" content={share.src} />
+<meta property="og:image:width" content={String(share.width)} />
+<meta property="og:image:height" content={String(share.height)} />
+<meta property="og:image:alt" content={share.alt} />
 
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description} />
-<meta name="twitter:image" content={ogImage} />
+<meta name="twitter:image" content={share.src} />
 
 <script type="application/ld+json" set:html={structuredData} />

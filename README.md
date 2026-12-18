@@ -18,6 +18,7 @@ Every push to `main` builds and deploys automatically via `.github/workflows/dep
 | What | File |
 |---|---|
 | Business name, phone, email, address, hours, projects, FAQs, social links | `src/config.ts` |
+| Project photos | Put images in `src/assets/projects/<project>/` and list them in the project's `images` in `src/config.ts` (first image = cover). Astro converts them to AVIF/WebP automatically. |
 | Site URL / custom domain | `astro.config.mjs` |
 | Pages | `src/pages/*.astro` |
 | SEO tags + JSON-LD structured data | `src/components/Seo.astro` |

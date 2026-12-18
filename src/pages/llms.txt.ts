@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { SITE, CONTACT, PROJECTS, FAQS, NAV } from '../config';
+import { SITE, CONTACT, PROJECTS, FAQS, NAV, formatAddress } from '../config';
 import { absUrl } from '../lib/url';
 
 // Plain-Markdown site summary for LLMs and AI agents (https://llmstxt.org).
@@ -20,17 +20,31 @@ ${NAV.map((n) => `- [${n.label}](${url(n.href)})`).join('\n')}
 - Type: Real estate developer (residential flats)
 - Experience: Around 20 years in Ranchi real estate, with multiple residential projects built across the city
 - Location: ${a.addressLocality}, ${a.addressRegion}, India
-- Address: ${a.streetAddress}, ${a.addressLocality}, ${a.addressRegion} ${a.postalCode}
+- Office address: ${a.streetAddress}, ${a.addressLocality}, ${a.addressRegion} ${a.postalCode}
 - Phone / WhatsApp: ${CONTACT.phone}
 - Email: ${CONTACT.email}
 - Office hours: ${CONTACT.openingHoursLabel}
 
 ## Projects
 
-${PROJECTS.map(
-  (p) =>
-    `- **${p.name}** (${p.status}) – ${p.location}.${p.nameNote ? ` ${p.nameNote}` : ''} ${p.configurations}${p.units ? `, ${p.units} units` : ''}.${p.floors ? ` ${p.floors}.` : ''}${p.possession ? ` Possession: ${p.possession}.` : ''} ${p.summary} Amenities: ${p.amenities.join(', ')}.`,
-).join('\n')}
+${PROJECTS.map((p) =>
+  [
+    `### ${p.name} (${p.status})`,
+    '',
+    `- Address: ${formatAddress(p.address)}`,
+    p.mapUrl && `- Map: ${p.mapUrl}`,
+    `- Configuration: ${p.configurations}${p.units ? `, ${p.units} units` : ''}`,
+    p.unitsLeft !== undefined && `- Availability: ${p.unitsLeft} flats left`,
+    p.floors && `- Building: ${p.floors}`,
+    p.possession && `- Possession: ${p.possession}`,
+    `- Amenities: ${p.amenities.join(', ')}`,
+    `- Details: ${url(`/projects/#${p.slug}`)}`,
+    '',
+    p.summary,
+  ]
+    .filter((line) => line !== false && line !== undefined)
+    .join('\n'),
+).join('\n\n')}
 
 ## FAQ
 

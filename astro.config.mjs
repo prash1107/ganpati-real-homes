@@ -11,6 +11,8 @@ export default defineConfig({
   site: 'https://prash1107.github.io',
   base: '/ganpati-real-homes',
   trailingSlash: 'always',
+  // The stylesheet is small; inlining avoids a render-blocking request.
+  build: { inlineStylesheets: 'always' },
   integrations: [
     sitemap({
       filter: (page) => !page.includes('/404'),

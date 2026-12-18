@@ -4,6 +4,8 @@ import ProjectCard from '../components/ProjectCard.astro';
 import { SITE, CONTACT, PROJECTS, FAQS } from '../config';
 import { withBase } from '../lib/url';
 
+const featured = PROJECTS[0];
+
 const faqJsonLd = {
   '@type': 'FAQPage',
   mainEntity: FAQS.map((f) => ({
@@ -19,8 +21,16 @@ const faqJsonLd = {
     <div class="container">
       <h1 id="hero-title">Quality homes in Ranchi, built to last</h1>
       <p>{SITE.description}</p>
+      {
+        featured?.unitsLeft !== undefined && (
+          <p class="hero-note">
+            <strong>Now selling: {featured.name}</strong>, {featured.address.streetAddress} – {featured.configurations},
+            only {featured.unitsLeft} left.
+          </p>
+        )
+      }
       <div class="actions">
-        <a class="btn btn-primary" href={withBase('/projects/')}>View our projects</a>
+        <a class="btn btn-primary" href={withBase('/projects/')}>View {featured?.name ?? 'our projects'}</a>
         <a class="btn btn-secondary" href={withBase('/contact/')}>Book a site visit</a>
       </div>
     </div>

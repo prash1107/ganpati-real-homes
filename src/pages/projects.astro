@@ -1,29 +1,49 @@
 ---
+import { Picture, getImage } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import ProjectCard from '../components/ProjectCard.astro';
-import { SITE, PROJECTS } from '../config';
+import { SITE, CONTACT, PROJECTS, formatAddress } from '../config';
 import { absUrl } from '../lib/url';
 
 const crumbs = [{ name: 'Projects', path: '/projects/' }];
 const featured = PROJECTS[0];
-const projectsJsonLd = PROJECTS.map((p) => ({
+const tel = CONTACT.phone.replace(/[^+\d]/g, '');
+
+// JPEG copies at a fixed size for social previews and structured data.
+const shareImages = await Promise.all(
+  featured.images.map((img) => getImage({ src: img.src, width: 1200, format: 'jpeg' })),
+);
+const abs = (src: string) => new URL(src, Astro.site).href;
+
+const projectsJsonLd = PROJECTS.map((p, i) => ({
   '@type': 'ApartmentComplex',
   '@id': absUrl(`/projects/#${p.slug}`, Astro.site),
   name: p.name,
   description: p.summary,
   url: absUrl(`/projects/#${p.slug}`, Astro.site),
-  address: { '@type': 'PostalAddress', addressLocality: 'Ranchi', addressRegion: 'Jharkhand', addressCountry: 'IN' },
+  address: { '@type': 'PostalAddress', ...p.address, addressCountry: 'IN' },
+  ...(p.mapUrl ? { hasMap: p.mapUrl } : {}),
+  ...(i === 0 ? { image: shareImages.map((img) => abs(img.src)) } : {}),
   ...(p.units ? { numberOfAccommodationUnits: p.units } : {}),
+  ...(p.unitsLeft !== undefined ? { numberOfAvailableAccommodationUnits: p.unitsLeft } : {}),
   amenityFeature: p.amenities.map((name) => ({ '@type': 'LocationFeatureSpecification', name, value: true })),
 }));
+
+const progress = featured.images.slice(1);
 ---
 
 <BaseLayout
-  title={`3 BHK Flats in Ranchi – Ongoing Projects | ${SITE.name}`}
-  description={`${SITE.name} projects in Ranchi, Jharkhand: ${featured.name}, ${featured.configurations} – ${featured.floors ?? ''}. ${featured.possession ? `Possession ${featured.possession}.` : ''}`.trim()}
+  title={`${featured.name} – ${featured.configurations} in Pundang, Ranchi | ${SITE.name}`}
+  description={`${featured.name} by ${SITE.name}: ${featured.configurations} in ${featured.address.streetAddress}, Ranchi. ${featured.floors}. Possession ${featured.possession}. Only ${featured.unitsLeft} flats left.`}
   breadcrumbs={crumbs}
   jsonLd={projectsJsonLd}
+  image={{
+    src: abs(shareImages[0].src),
+    width: Number(shareImages[0].attributes.width),
+    height: Number(shareImages[0].attributes.height),
+    alt: featured.images[0].alt,
+  }}
 >
   <Breadcrumbs items={crumbs} />
   <section class="section" aria-labelledby="page-title">
@@ -31,7 +51,46 @@ const projectsJsonLd = PROJECTS.map((p) => ({
       <h1 id="page-title">Our residential projects in Ranchi</h1>
       <p>Spacious 3 BHK homes in Ranchi, Jharkhand, built with quality construction and thoughtful design.</p>
       <div class="grid">
-        {PROJECTS.map((p) => <ProjectCard project={p} headingLevel="h2" />)}
+        {PROJECTS.map((p, i) => <ProjectCard project={p} headingLevel="h2" priority={i === 0} />)}
+      </div>
+    </div>
+  </section>
+
+  {
+    progress.length > 0 && (
+      <section class="section section-alt" aria-labelledby="progress-title">
+        <div class="container">
+          <h2 id="progress-title">{featured.name} construction progress</h2>
+          <p>The structure is complete and finishing work is under way, on track for possession in {featured.possession}.</p>
+          <div class="gallery">
+            {progress.map((img) => (
+              <figure class="card">
+                <Picture
+                  src={img.src}
+                  alt={img.alt}
+                  formats={['avif', 'webp']}
+                  widths={[360, 540, 720]}
+                  sizes="(min-width: 800px) 360px, 50vw"
+                  loading="lazy"
+                />
+                <figcaption>{img.caption}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section" aria-labelledby="visit-title">
+    <div class="container">
+      <h2 id="visit-title">Visit {featured.name}</h2>
+      <address>{featured.name}, {formatAddress(featured.address)}</address>
+      <p>Only {featured.unitsLeft} of {featured.units} flats are left. Call or WhatsApp us to book a site visit.</p>
+      <div class="actions">
+        {featured.mapUrl && <a class="btn btn-secondary" href={featured.mapUrl} rel="noopener">Get directions</a>}
+        <a class="btn btn-primary" href={`tel:${tel}`}>Call {CONTACT.phone}</a>
+        <a class="btn btn-secondary" href={`https://wa.me/${CONTACT.whatsapp}`} rel="noopener">WhatsApp us</a>
       </div>
     </div>
   </section>

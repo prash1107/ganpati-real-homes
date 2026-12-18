@@ -1,5 +1,5 @@
 ---
-import Seo from '../components/Seo.astro';
+import Seo, { type SeoImage } from '../components/Seo.astro';
 import { SITE, CONTACT, NAV } from '../config';
 import { withBase } from '../lib/url';
 import '../styles/global.css';
@@ -10,9 +10,10 @@ interface Props {
   noindex?: boolean;
   breadcrumbs?: { name: string; path: string }[];
   jsonLd?: Record<string, unknown>[];
+  image?: SeoImage;
 }
 
-const { title, description = SITE.description, noindex, breadcrumbs, jsonLd } = Astro.props;
+const { title, description = SITE.description, noindex, breadcrumbs, jsonLd, image } = Astro.props;
 const path = Astro.url.pathname;
 const isCurrent = (href: string) => (href === '/' ? path === withBase('/') : path.startsWith(withBase(href)));
 const year = new Date().getFullYear();
@@ -21,7 +22,14 @@ const year = new Date().getFullYear();
 <!doctype html>
 <html lang={SITE.lang}>
   <head>
-    <Seo title={title} description={description} noindex={noindex} breadcrumbs={breadcrumbs} jsonLd={jsonLd} />
+    <Seo
+      title={title}
+      description={description}
+      noindex={noindex}
+      breadcrumbs={breadcrumbs}
+      jsonLd={jsonLd}
+      image={image}
+    />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to main content</a>
