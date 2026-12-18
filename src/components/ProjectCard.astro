@@ -1,6 +1,7 @@
 ---
 import { Picture } from 'astro:assets';
-import { formatAddress, type Project } from '../config';
+import { formatAddress, projectPath, type Project } from '../config';
+import { withBase } from '../lib/url';
 
 interface Props {
   project: Project;
@@ -11,21 +12,24 @@ interface Props {
 
 const { project, headingLevel: Heading = 'h3', priority = false } = Astro.props;
 const cover = project.images[0];
+const href = withBase(projectPath(project));
 ---
 
-<article class="card project" id={project.slug}>
+<article class="card project">
   {
     cover && (
       <figure class="project-media">
-        <Picture
-          src={cover.src}
-          alt={cover.alt}
-          formats={['avif', 'webp']}
-          widths={[400, 640, 960, 1280]}
-          sizes="(min-width: 860px) 520px, 100vw"
-          loading={priority ? 'eager' : 'lazy'}
-          fetchpriority={priority ? 'high' : 'auto'}
-        />
+        <a href={href} tabindex="-1" aria-hidden="true">
+          <Picture
+            src={cover.src}
+            alt=""
+            formats={['avif', 'webp']}
+            widths={[400, 640, 960, 1280]}
+            sizes="(min-width: 860px) 520px, 100vw"
+            loading={priority ? 'eager' : 'lazy'}
+            fetchpriority={priority ? 'high' : 'auto'}
+          />
+        </a>
         <figcaption>{cover.caption}</figcaption>
       </figure>
     )
@@ -35,23 +39,14 @@ const cover = project.images[0];
       <span class="badge">{project.status}</span>
       {project.unitsLeft !== undefined && <span class="badge badge-alert">Only {project.unitsLeft} flats left</span>}
     </p>
-    <Heading>{project.name}</Heading>
-    <p class="meta">
-      <strong>Address:</strong>{' '}
-      {formatAddress(project.address)}
-      {project.mapUrl && (
-        <>
-          {' '}(<a href={project.mapUrl} rel="noopener">view on Google Maps</a>)
-        </>
-      )}
-    </p>
+    <Heading><a href={href}>{project.name}</a></Heading>
+    <p class="meta"><strong>Address:</strong> {formatAddress(project.address)}</p>
     <p class="meta">
       <strong>Configuration:</strong>{' '}
       {project.configurations}{project.units && ` · ${project.units} units`}
     </p>
-    {project.floors && <p class="meta"><strong>Building:</strong> {project.floors}</p>}
     {project.possession && <p class="meta"><strong>Possession:</strong> {project.possession}</p>}
     <p>{project.summary}</p>
-    <p class="meta"><strong>Amenities:</strong> {project.amenities.join(', ')}</p>
+    <p><a class="btn btn-primary" href={href}>View {project.name} details</a></p>
   </div>
 </article>

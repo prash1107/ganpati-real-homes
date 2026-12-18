@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { SITE, CONTACT, PROJECTS, FAQS, NAV, formatAddress } from '../config';
+import { SITE, CONTACT, PROJECTS, FAQS, NAV, formatAddress, projectPath } from '../config';
 import { absUrl } from '../lib/url';
 
 // Plain-Markdown site summary for LLMs and AI agents (https://llmstxt.org).
@@ -14,6 +14,7 @@ export const GET: APIRoute = ({ site }) => {
 ## Key pages
 
 ${NAV.map((n) => `- [${n.label}](${url(n.href)})`).join('\n')}
+${PROJECTS.map((p) => `- [${p.name} (project page)](${url(projectPath(p))})`).join('\n')}
 
 ## Business facts
 
@@ -38,7 +39,11 @@ ${PROJECTS.map((p) =>
     p.floors && `- Building: ${p.floors}`,
     p.possession && `- Possession: ${p.possession}`,
     `- Amenities: ${p.amenities.join(', ')}`,
-    `- Details: ${url(`/projects/#${p.slug}`)}`,
+    `- Details: ${url(projectPath(p))}`,
+    p.location && `- Area: ${p.location.area}`,
+    ...(p.location?.nearby ?? []).map(
+      (g) => `- ${g.title}: ${g.items.map((i) => (i.time ? `${i.name} (${i.time})` : i.name)).join('; ')}`,
+    ),
     '',
     p.summary,
   ]

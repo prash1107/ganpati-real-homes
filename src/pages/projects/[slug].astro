@@ -1,0 +1,227 @@
+---
+import { Picture, getImage } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { SITE, CONTACT, PROJECTS, formatAddress, projectPath, projectStatusFaqs, type Project } from '../../config';
+import { absUrl } from '../../lib/url';
+
+export function getStaticPaths() {
+  return PROJECTS.map((project) => ({ params: { slug: project.slug }, props: { project } }));
+}
+
+interface Props {
+  project: Project;
+}
+
+const { project: p } = Astro.props;
+const path = projectPath(p);
+const pageUrl = absUrl(path, Astro.site);
+const crumbs = [
+  { name: 'Projects', path: '/projects/' },
+  { name: p.name, path },
+];
+const tel = CONTACT.phone.replace(/[^+\d]/g, '');
+const [cover, ...progress] = p.images;
+const area = p.address.streetAddress.split(',').pop()?.trim() ?? p.address.addressLocality;
+const faqs = [...(p.faqs ?? []), ...projectStatusFaqs(p)];
+
+// JPEG copies at a fixed size for social previews and structured data.
+const shareImages = await Promise.all(p.images.map((img) => getImage({ src: img.src, width: 1200, format: 'jpeg' })));
+const abs = (src: string) => new URL(src, Astro.site).href;
+
+const jsonLd: Record<string, unknown>[] = [
+  {
+    '@type': 'ApartmentComplex',
+    '@id': `${pageUrl}#project`,
+    name: p.name,
+    description: p.summary,
+    url: pageUrl,
+    address: { '@type': 'PostalAddress', ...p.address, addressCountry: 'IN' },
+    ...(p.mapUrl ? { hasMap: p.mapUrl } : {}),
+    image: shareImages.map((img) => abs(img.src)),
+    ...(p.units ? { numberOfAccommodationUnits: p.units } : {}),
+    ...(p.unitsLeft !== undefined ? { numberOfAvailableAccommodationUnits: p.unitsLeft } : {}),
+    amenityFeature: p.amenities.map((name) => ({ '@type': 'LocationFeatureSpecification', name, value: true })),
+  },
+  ...(faqs.length
+    ? [
+        {
+          '@type': 'FAQPage',
+          '@id': `${pageUrl}#faq`,
+          mainEntity: faqs.map((f) => ({
+            '@type': 'Question',
+            name: f.q,
+            acceptedAnswer: { '@type': 'Answer', text: f.a },
+          })),
+        },
+      ]
+    : []),
+];
+
+const description = [
+  `${p.name} by ${SITE.name}: ${p.configurations} in ${p.address.streetAddress}, Ranchi.`,
+  p.floors && `${p.floors}.`,
+  p.possession && `Possession ${p.possession}.`,
+  p.unitsLeft !== undefined && `Only ${p.unitsLeft} flats left.`,
+]
+  .filter(Boolean)
+  .join(' ');
+---
+
+<BaseLayout
+  title={`${p.name} – ${p.configurations} in ${area}, Ranchi | ${SITE.name}`}
+  description={description}
+  breadcrumbs={crumbs}
+  jsonLd={jsonLd}
+  image={{
+    src: abs(shareImages[0].src),
+    width: Number(shareImages[0].attributes.width),
+    height: Number(shareImages[0].attributes.height),
+    alt: cover.alt,
+  }}
+>
+  <Breadcrumbs items={crumbs} />
+
+  <section class="section" aria-labelledby="page-title">
+    <div class="container project">
+      <figure class="project-media">
+        <Picture
+          src={cover.src}
+          alt={cover.alt}
+          formats={['avif', 'webp']}
+          widths={[400, 640, 960, 1280]}
+          sizes="(min-width: 860px) 520px, 100vw"
+          loading="eager"
+          fetchpriority="high"
+        />
+        <figcaption>{cover.caption}</figcaption>
+      </figure>
+      <div class="project-body">
+        <p class="badges">
+          <span class="badge">{p.status}</span>
+          {p.unitsLeft !== undefined && <span class="badge badge-alert">Only {p.unitsLeft} flats left</span>}
+        </p>
+        <h1 id="page-title">{p.name}</h1>
+        <p class="lead">{p.configurations} in {p.address.streetAddress}, Ranchi</p>
+        <dl class="facts">
+          <div><dt>Address</dt><dd>{formatAddress(p.address)}</dd></div>
+          <div><dt>Configuration</dt><dd>{p.configurations}{p.units && ` · ${p.units} units`}</dd></div>
+          {p.unitsLeft !== undefined && <div><dt>Availability</dt><dd>{p.unitsLeft} of {p.units} flats left</dd></div>}
+          {p.floors && <div><dt>Building</dt><dd>{p.floors}</dd></div>}
+          {p.possession && <div><dt>Possession</dt><dd>{p.possession}</dd></div>}
+          <div><dt>Floor plans &amp; sizes</dt><dd>Available on request – call or WhatsApp us</dd></div>
+        </dl>
+        <div class="actions">
+          <a class="btn btn-primary" href={`tel:${tel}`}>Call {CONTACT.phone}</a>
+          <a class="btn btn-secondary" href={`https://wa.me/${CONTACT.whatsapp}`} rel="noopener">WhatsApp us</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt" aria-labelledby="overview-title">
+    <div class="container">
+      <h2 id="overview-title">About {p.name}</h2>
+      <p>{p.summary}</p>
+      <h3>Amenities</h3>
+      <ul class="checklist">
+        {p.amenities.map((a) => <li>{a}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  {
+    p.location && (
+      <section class="section" aria-labelledby="location-title">
+        <div class="container">
+          <h2 id="location-title">Location advantages</h2>
+          <p class="lead">
+            {p.name} is on {p.location.area}. {p.location.tagline}
+          </p>
+          <div class="grid">
+            {p.location.nearby.map((group) => (
+              <div class="card">
+                <h3>{group.title}</h3>
+                <ul class="nearby">
+                  {group.items.map((item) => (
+                    <li>
+                      {item.time && <span class="nearby-time">{item.time}</span>}
+                      <span>{item.name}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+          <h3>Why choose this location?</h3>
+          <ul class="checklist">
+            {p.location.highlights.map((h) => <li>{h}</li>)}
+          </ul>
+          <p class="meta"><small>{p.location.note}</small></p>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    progress.length > 0 && (
+      <section class="section section-alt" aria-labelledby="progress-title">
+        <div class="container">
+          <h2 id="progress-title">Construction progress</h2>
+          <p>
+            The structure is complete and finishing work is under way
+            {p.possession && `, on track for possession in ${p.possession}`}.
+          </p>
+          <div class="gallery">
+            {progress.map((img) => (
+              <figure class="card">
+                <Picture
+                  src={img.src}
+                  alt={img.alt}
+                  formats={['avif', 'webp']}
+                  widths={[360, 540, 720]}
+                  sizes="(min-width: 800px) 360px, 50vw"
+                  loading="lazy"
+                />
+                <figcaption>{img.caption}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    faqs.length > 0 && (
+      <section class="section" aria-labelledby="faq-title">
+        <div class="container">
+          <h2 id="faq-title">{p.name} FAQs</h2>
+          {faqs.map((f) => (
+            <details>
+              <summary>{f.q}</summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section section-alt" aria-labelledby="visit-title">
+    <div class="container">
+      <h2 id="visit-title">Visit {p.name}</h2>
+      <address>{p.name}, {formatAddress(p.address)}</address>
+      {
+        p.unitsLeft !== undefined && (
+          <p>Only {p.unitsLeft} of {p.units} flats are left. Call or WhatsApp us to book a site visit.</p>
+        )
+      }
+      <div class="actions">
+        {p.mapUrl && <a class="btn btn-secondary" href={p.mapUrl} rel="noopener">Get directions</a>}
+        <a class="btn btn-primary" href={`tel:${tel}`}>Call {CONTACT.phone}</a>
+        <a class="btn btn-secondary" href={`https://wa.me/${CONTACT.whatsapp}`} rel="noopener">WhatsApp us</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

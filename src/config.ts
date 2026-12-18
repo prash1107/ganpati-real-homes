@@ -48,6 +48,8 @@ export const NAV = [
 
 export type ProjectImage = { src: ImageMetadata; alt: string; caption: string };
 
+export type NearbyGroup = { title: string; items: { time?: string; name: string }[] };
+
 export type Project = {
   slug: string;
   name: string;
@@ -63,10 +65,20 @@ export type Project = {
   amenities: string[];
   // First image is used as the cover; the rest are shown as construction progress.
   images: ProjectImage[];
+  location?: {
+    area: string;
+    nearby: NearbyGroup[];
+    highlights: string[];
+    tagline: string;
+    note: string;
+  };
+  faqs?: { q: string; a: string }[];
 };
 
 export const formatAddress = (a: Project['address']) =>
   `${a.streetAddress}, ${a.addressLocality}, ${a.addressRegion} ${a.postalCode}`;
+
+export const projectPath = (p: Pick<Project, 'slug'>) => `/projects/${p.slug}/`;
 
 export const PROJECTS: Project[] = [
   {
@@ -74,7 +86,7 @@ export const PROJECTS: Project[] = [
     name: 'Nandana Enclave',
     status: 'Ongoing',
     address: {
-      streetAddress: 'Mata Vaishno Devi Nagar, Pundang',
+      streetAddress: 'Mata Vaishno Devi Nagar, Pundag',
       addressLocality: 'Ranchi',
       addressRegion: 'Jharkhand',
       postalCode: '834004',
@@ -105,24 +117,109 @@ export const PROJECTS: Project[] = [
         caption: 'Construction progress – side view (December 2026)',
       },
     ],
+    location: {
+      area: 'Argora–Kathal More Road, Pundag, Ranchi',
+      nearby: [
+        {
+          title: 'Schools & education',
+          items: [
+            { time: '3 mins', name: 'S.R. DAV Public School' },
+            { time: '3 mins', name: 'RKDF University' },
+            { time: '4 mins', name: 'Gobind Ram Kataruka School' },
+            { time: '5 mins', name: 'DAV Alok Public School' },
+            { time: '5–7 mins', name: 'DAV Public School, Hehal' },
+          ],
+        },
+        {
+          title: 'Healthcare',
+          items: [{ time: '5–7 mins', name: 'Rinchi Trust Hospital' }, { name: 'Nearby clinics and pharmacies' }],
+        },
+        {
+          title: 'Airport & railway',
+          items: [
+            { time: '20–30 mins', name: 'Hatia Railway Station' },
+            { time: '25–35 mins', name: 'Ranchi Railway Station' },
+            { time: '25–35 mins', name: 'Birsa Munda Airport' },
+          ],
+        },
+        {
+          title: 'Road connectivity',
+          items: [
+            { name: 'Easy access to Kathal More' },
+            { name: 'Well connected to Argora Chowk' },
+            { name: 'Convenient connectivity to Ratu Road' },
+          ],
+        },
+        {
+          title: 'Everyday convenience',
+          items: [
+            { name: 'Supermarkets and grocery stores nearby' },
+            { name: 'Local markets and shopping centres' },
+            { name: 'Banks and ATMs' },
+          ],
+        },
+      ],
+      highlights: [
+        'Excellent connectivity',
+        'Reputed schools and colleges nearby',
+        'Convenient access to healthcare',
+        'Easy access to daily essentials',
+        'An ideal location for families',
+      ],
+      tagline: 'Everything you need, just minutes away.',
+      note: 'Travel times are approximate and depend on traffic and road conditions.',
+    },
+    faqs: [
+      {
+        q: 'Where is Nandana Enclave located?',
+        a: 'Nandana Enclave is in Mata Vaishno Devi Nagar, Pundag, Ranchi, Jharkhand 834004, off the Argora–Kathal More Road.',
+      },
+      {
+        q: 'What type of flats are available in Nandana Enclave?',
+        a: 'Nandana Enclave has spacious 3 BHK flats in a ground + 4 floor building, with only two flats per floor and the entire ground floor reserved for parking.',
+      },
+      {
+        q: 'Which schools are near Nandana Enclave?',
+        a: 'S.R. DAV Public School and RKDF University are about 3 minutes away, Gobind Ram Kataruka School about 4 minutes, and DAV Alok Public School about 5 minutes.',
+      },
+    ],
   },
 ];
 
-export const FAQS = [
+// Builds availability and possession answers from the project data, so they stay in sync with `unitsLeft`.
+export const projectStatusFaqs = (p: Project) => [
+  ...(p.unitsLeft !== undefined
+    ? [
+        {
+          q: `How many flats are available in ${p.name}?`,
+          a: `Only ${p.unitsLeft} of the ${p.units} flats in ${p.name} are still available. Call or WhatsApp us to check availability and book a site visit.`,
+        },
+      ]
+    : []),
+  ...(p.possession
+    ? [
+        {
+          q: `When is possession of ${p.name}?`,
+          a: `Possession of ${p.name} is planned for ${p.possession}. The structure is complete and finishing work is under way.`,
+        },
+      ]
+    : []),
+];
+
+const featured = PROJECTS[0];
+
+export const FAQS: { q: string; a: string }[] = [
   {
     q: 'Where are Ganpati Real Homes projects located?',
-    a: 'Our residential projects are located in Ranchi, Jharkhand. Our ongoing project, Nandana Enclave, is in Mata Vaishno Devi Nagar, Pundang, Ranchi 834004.',
+    a: `Our residential projects are located in Ranchi, Jharkhand. Our ongoing project, ${featured.name}, is in ${formatAddress(featured.address)}.`,
   },
   {
     q: 'What types of homes does Ganpati Real Homes offer?',
-    a: 'Nandana Enclave offers spacious 3 BHK flats in a ground + 4 floor building with two flats per floor and possession in July 2027.',
+    a: `${featured.name} offers spacious ${featured.configurations} in a ground + 4 floor building with two flats per floor and possession in ${featured.possession}.`,
   },
-  {
-    q: 'How many flats are available in Nandana Enclave?',
-    a: 'Only 4 of the 8 flats in Nandana Enclave are still available. Call or WhatsApp us to check availability and book a site visit.',
-  },
+  ...projectStatusFaqs(featured).slice(0, 1),
   {
     q: 'How can I book a site visit?',
     a: 'Call or WhatsApp us, or email us using the details on the Contact page, and we will schedule a visit.',
   },
-] as const;
+];

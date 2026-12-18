@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
-import { SITE, CONTACT, PROJECTS, FAQS } from '../config';
+import { SITE, CONTACT, PROJECTS, FAQS, projectPath } from '../config';
 import { withBase } from '../lib/url';
 
 const featured = PROJECTS[0];
@@ -30,7 +30,9 @@ const faqJsonLd = {
         )
       }
       <div class="actions">
-        <a class="btn btn-primary" href={withBase('/projects/')}>View {featured?.name ?? 'our projects'}</a>
+        <a class="btn btn-primary" href={withBase(featured ? projectPath(featured) : '/projects/')}>
+          View {featured?.name ?? 'our projects'}
+        </a>
         <a class="btn btn-secondary" href={withBase('/contact/')}>Book a site visit</a>
       </div>
     </div>
@@ -62,7 +64,7 @@ const faqJsonLd = {
       <div class="grid">
         {PROJECTS.map((p) => <ProjectCard project={p} />)}
       </div>
-      <p><a href={withBase('/projects/')}>View project details →</a></p>
+      <p><a href={withBase('/projects/')}>See all our projects →</a></p>
     </div>
   </section>
 

@@ -1,7 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
-import { SITE, CONTACT, PROJECTS, formatAddress } from '../config';
+import { SITE, CONTACT, PROJECTS, formatAddress, projectPath } from '../config';
+import { withBase } from '../lib/url';
 
 const crumbs = [{ name: 'Contact', path: '/contact/' }];
 const a = CONTACT.address;
@@ -41,7 +42,7 @@ const tel = CONTACT.phone.replace(/[^+\d]/g, '');
         {
           PROJECTS.map((p) => (
             <div class="card">
-              <h2>Site: {p.name}</h2>
+              <h2>Site: <a href={withBase(projectPath(p))}>{p.name}</a></h2>
               <address>
                 {p.name}, {formatAddress(p.address)}
               </address>

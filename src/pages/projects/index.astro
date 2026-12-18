@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { SITE, PROJECTS, projectPath } from '../../config';
+import { absUrl } from '../../lib/url';
+
+const crumbs = [{ name: 'Projects', path: '/projects/' }];
+const projectListJsonLd = {
+  '@type': 'ItemList',
+  name: `${SITE.name} residential projects`,
+  itemListElement: PROJECTS.map((p, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: p.name,
+    url: absUrl(projectPath(p), Astro.site),
+  })),
+};
+---
+
+<BaseLayout
+  title={`Residential Projects in Ranchi | ${SITE.name}`}
+  description={`Residential projects by ${SITE.name} in Ranchi, Jharkhand: ${PROJECTS.map((p) => `${p.name} – ${p.configurations}, ${p.status.toLowerCase()}`).join('; ')}.`}
+  breadcrumbs={crumbs}
+  jsonLd={[projectListJsonLd]}
+>
+  <Breadcrumbs items={crumbs} />
+  <section class="section" aria-labelledby="page-title">
+    <div class="container">
+      <h1 id="page-title">Our residential projects in Ranchi</h1>
+      <p>Spacious homes in Ranchi, Jharkhand, built with quality construction and thoughtful design.</p>
+      <div class="grid">
+        {PROJECTS.map((p, i) => <ProjectCard project={p} headingLevel="h2" priority={i === 0} />)}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
