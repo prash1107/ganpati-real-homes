@@ -23,7 +23,7 @@ export const SITE = {
 export const CONTACT = {
   phone: '+91-7892663820',
   whatsapp: '917892663820', // Digits only, with country code.
-  email: 'prash.1107@gmail.com', // TODO: switch to a domain email (e.g. info@grhgroup.in)
+  email: 'ganpatireal.h@gmail.com', // TODO: switch to a domain email (e.g. info@grhgroup.in)
   address: {
     streetAddress: 'Sumitra Sadan, Beside UCO Bank, Hinoo Main Road',
     addressLocality: 'Ranchi',
