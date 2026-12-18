@@ -46,7 +46,7 @@ const href = withBase(projectPath(project));
       {project.configurations}{project.units && ` · ${project.units} units`}
     </p>
     {project.possession && <p class="meta"><strong>Possession:</strong> {project.possession}</p>}
-    <p>{project.summary}</p>
+    <p>{project.teaser ?? project.summary}</p>
     <p><a class="btn btn-primary" href={href}>View {project.name} details</a></p>
   </div>
 </article>

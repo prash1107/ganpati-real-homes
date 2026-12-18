@@ -2,7 +2,7 @@
 import { Picture, getImage } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
-import { SITE, CONTACT, PROJECTS, formatAddress, projectPath, projectStatusFaqs, type Project } from '../../config';
+import { SITE, CONTACT, PROJECTS, formatAddress, projectArea, projectPath, projectStatusFaqs, type Project } from '../../config';
 import { absUrl } from '../../lib/url';
 
 export function getStaticPaths() {
@@ -22,7 +22,7 @@ const crumbs = [
 ];
 const tel = CONTACT.phone.replace(/[^+\d]/g, '');
 const [cover, ...progress] = p.images;
-const area = p.address.streetAddress.split(',').pop()?.trim() ?? p.address.addressLocality;
+const area = projectArea(p);
 const faqs = [...(p.faqs ?? []), ...projectStatusFaqs(p)];
 
 // JPEG copies at a fixed size for social previews and structured data.

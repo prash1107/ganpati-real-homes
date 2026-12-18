@@ -21,19 +21,20 @@ export const SITE = {
 } as const;
 
 export const CONTACT = {
-  phone: '+91-7892663820', // TODO: real phone in international format
-  whatsapp: '917892663820', // TODO: digits only, with country code
-  email: 'prash.1107@gmail.com', // TODO: domain email
+  phone: '+91-7892663820',
+  whatsapp: '917892663820', // Digits only, with country code.
+  email: 'prash.1107@gmail.com', // TODO: switch to a domain email (e.g. info@grhgroup.in)
   address: {
-    streetAddress: 'Ganpati Real Homes, Hawai nagar, Road no 2', // TODO
+    streetAddress: 'Sumitra Sadan, Beside UCO Bank, Hinoo Main Road',
     addressLocality: 'Ranchi',
     addressRegion: 'Jharkhand',
-    postalCode: '834003', // TODO: confirm PIN code
+    postalCode: '834002',
     addressCountry: 'IN',
   },
   openingHours: 'Mo-Sa 10:00-19:00', // TODO: confirm office hours (schema.org format)
   openingHoursLabel: 'Monday–Saturday, 10:00–19:00', // TODO: keep in sync with openingHours
-  mapUrl: 'https://maps.app.goo.gl/zdfGRjgjQoy3xRBU6', // TODO: link to your Google Business Profile
+  // TODO: replace with the office's Google Maps pin / Google Business Profile link.
+  mapUrl: 'https://www.google.com/maps/search/?api=1&query=Sumitra+Sadan+UCO+Bank+Hinoo+Main+Road+Ranchi+834002',
 } as const;
 
 // Add profile URLs (Facebook, Instagram, YouTube, LinkedIn, Google Business Profile).
@@ -62,6 +63,8 @@ export type Project = {
   floors?: string;
   possession?: string;
   summary: string;
+  // Short card text for listing pages, so they don't repeat the project page word for word.
+  teaser?: string;
   amenities: string[];
   // First image is used as the cover; the rest are shown as construction progress.
   images: ProjectImage[];
@@ -79,6 +82,10 @@ export const formatAddress = (a: Project['address']) =>
   `${a.streetAddress}, ${a.addressLocality}, ${a.addressRegion} ${a.postalCode}`;
 
 export const projectPath = (p: Pick<Project, 'slug'>) => `/projects/${p.slug}/`;
+
+// Locality name, e.g. 'Pundag' from 'Mata Vaishno Devi Nagar, Pundag'.
+export const projectArea = (p: Pick<Project, 'address'>) =>
+  p.address.streetAddress.split(',').pop()?.trim() || p.address.addressLocality;
 
 export const PROJECTS: Project[] = [
   {
@@ -99,6 +106,8 @@ export const PROJECTS: Project[] = [
     possession: 'July 2027',
     summary:
       'A boutique residential building with only two spacious 3 BHK flats per floor, offering privacy, natural light and ventilation. The entire ground floor is dedicated to parking.',
+    teaser:
+      'Only two 3 BHK flats per floor, with a lift and the entire ground floor for parking. Just 3 minutes from S.R. DAV Public School.',
     amenities: ['Covered parking (full ground floor)', 'Power backup', 'Lift', '24x7 water supply', 'Gated entry'],
     images: [
       {

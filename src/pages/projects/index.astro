@@ -2,10 +2,27 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
-import { SITE, PROJECTS, projectPath } from '../../config';
-import { absUrl } from '../../lib/url';
+import { SITE, CONTACT, PROJECTS, projectArea, projectPath, type Project } from '../../config';
+import { absUrl, withBase } from '../../lib/url';
 
 const crumbs = [{ name: 'Projects', path: '/projects/' }];
+const tel = CONTACT.phone.replace(/[^+\d]/g, '');
+
+const STATUS_ORDER: Project['status'][] = ['Ongoing', 'Upcoming', 'Completed'];
+const groups = STATUS_ORDER.map((status) => ({
+  status,
+  projects: PROJECTS.filter((p) => p.status === status),
+})).filter((g) => g.projects.length > 0);
+
+const ongoing = PROJECTS.filter((p) => p.status === 'Ongoing');
+const featured = ongoing[0] ?? PROJECTS[0];
+
+const ongoingSummary = ongoing
+  .map((p) => `${p.name}, ${p.configurations} in ${projectArea(p)}${p.possession ? `, possession ${p.possession}` : ''}`)
+  .join('; ');
+
+const description = `${SITE.name} – around 20 years of building homes in Ranchi.${ongoingSummary ? ` Ongoing: ${ongoingSummary}.` : ''}`;
+
 const projectListJsonLd = {
   '@type': 'ItemList',
   name: `${SITE.name} residential projects`,
@@ -20,7 +37,7 @@ const projectListJsonLd = {
 
 <BaseLayout
   title={`Residential Projects in Ranchi | ${SITE.name}`}
-  description={`Residential projects by ${SITE.name} in Ranchi, Jharkhand: ${PROJECTS.map((p) => `${p.name} – ${p.configurations}, ${p.status.toLowerCase()}`).join('; ')}.`}
+  description={description}
   breadcrumbs={crumbs}
   jsonLd={[projectListJsonLd]}
 >
@@ -28,9 +45,46 @@ const projectListJsonLd = {
   <section class="section" aria-labelledby="page-title">
     <div class="container">
       <h1 id="page-title">Our residential projects in Ranchi</h1>
-      <p>Spacious homes in Ranchi, Jharkhand, built with quality construction and thoughtful design.</p>
-      <div class="grid">
-        {PROJECTS.map((p, i) => <ProjectCard project={p} headingLevel="h2" priority={i === 0} />)}
+      <p class="lead">
+        For around 20 years, {SITE.name} has built quality homes across Ranchi.{' '}
+        {
+          featured && (
+            <>
+              Explore our ongoing project, <a href={withBase(projectPath(featured))}>{featured.name}</a> in{' '}
+              {projectArea(featured)}
+              {featured.unitsLeft !== undefined ? `, where only ${featured.unitsLeft} flats are left.` : '.'}
+            </>
+          )
+        }
+      </p>
+
+      {
+        groups.map((g, gi) => (
+          <section aria-labelledby={`status-${g.status.toLowerCase()}`}>
+            <h2 id={`status-${g.status.toLowerCase()}`}>
+              {g.status} {g.projects.length === 1 ? 'project' : 'projects'}
+            </h2>
+            <div class="grid">
+              {g.projects.map((p, i) => (
+                <ProjectCard project={p} headingLevel="h3" priority={gi === 0 && i === 0} />
+              ))}
+            </div>
+          </section>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="section section-alt" aria-labelledby="cta-title">
+    <div class="container">
+      <h2 id="cta-title">Looking for a home in Ranchi?</h2>
+      <p>
+        Call or WhatsApp us to check availability{featured && ` in ${featured.name}`}, ask for floor plans or book a
+        site visit.
+      </p>
+      <div class="actions">
+        <a class="btn btn-primary" href={`tel:${tel}`}>Call {CONTACT.phone}</a>
+        <a class="btn btn-secondary" href={`https://wa.me/${CONTACT.whatsapp}`} rel="noopener">WhatsApp us</a>
       </div>
     </div>
   </section>
